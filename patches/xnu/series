@@ -1,3 +1,4 @@
-# Migration inventory only. MSM8998 ArmCpu/GIC transport changes are currently
-# recorded in out/p8/platform and must be exported and checked before this
-# local SoC profile can replace the qualified runtime archive.
+# MSM8998 SoC XNU patch series.
+# sheng-platform-power.patch provides the XNU_SHENG_PMGR hook expected by
+# UniXNU's os/arch zzz-boot-progress.patch (no-op unless XNU_SHENG_PMGR=1).
+sheng-platform-power.patch
