@@ -1,5 +1,41 @@
-# Local MSM8998 migration profile
+# UniXNU-msm8998-common
 
-Source: captured recovery-device.dtb SHA256 743b9d0fee2a7aedb9db32dc57ddfb8197378b78ea003d8c653f492b7e5a2448 and qualified R7 ADT. Topology: 0,1,2,3,0x100,0x101,0x102,0x103; timer19.2MHz; only CPU0 enabled in inventory DTS. GIC/UFS ranges are board-qualified inputs, not sheng values.
+Shared **Qualcomm Snapdragon 835 (`MSM8998` / Adreno 540)** SoC support repository for [UniXNU](https://unixnu.com/), following the official [SoC support layout](https://unixnu.com/porting/soc-support).
 
-This profile is unpublished and incomplete. Common ADT conversion currently requires one contiguous DRAM range, whereas the captured board inventory has two banks. Its binding whitelist also omits the qualified p8,* contract, and CPU compatible emission differs from the working original-AppleCPU boundary. Do not boot a centrally generated ADT until all differences are resolved and gated. The transitional official OS-property adapter preserves the working hardware ADT.
+## Scope
+
+- `soc.toml`: Format-2 SoC profile (`MSM8998`).
+- `dts/msm8998.dtsi`: Shared 8-core Kryo 280 CPU topology (`cpu0`–`cpu7`, 19.2 MHz arch timer, PSCI 1.0), GIC, and SoC peripheral definitions.
+- `configs/msm8998.config`: Shared kernel configuration fragment.
+- `patches/xnu/`: Ordered SoC XNU patch series (`sheng-platform-power.patch`).
+- `drivers/Adreno540/`: Adreno 540 (`A5xx`) kernel driver headers/sources, SMMU/PAS support, and `NativeAdrenoABI.h`.
+
+## Usage from a device repository
+
+Pin this repository in the board's `feeds.toml`:
+
+```toml
+[[source]]
+name = "msm8998"
+kind = "soc"
+git = "https://github.com/DinnerABC/UniXNU-msm8998-common.git"
+commit = "<40-character commit>"
+```
+
+Then include `soc:dts/msm8998.dtsi`, `soc:configs/msm8998.config`, and `soc:patches/xnu/series` in `board.toml`, and resolve from the `UniXNU` checkout:
+
+```sh
+./unixnu defconfig <device>_defconfig -D ../UniXNU-<device>
+./unixnu fetch -D ../UniXNU-<device>
+./unixnu status -D ../UniXNU-<device>
+```
+
+## Verified devices
+
+- **OnePlus 5 (`cheeseburger`)** — [`DinnerABC/UniXNU-cheeseburger`](https://github.com/DinnerABC/UniXNU-cheeseburger): 8-core SMP, 4 GiB memory window, UFS APFS boot, and Adreno 540 GPU bring-up verified on hardware (iOS 16.7.16 `20H392` & iPadOS 17.7.11 `21H461`).
+
+## References
+
+- [UniXNU SoC support guide](https://unixnu.com/porting/soc-support)
+- [UniXNU Device tree guide](https://unixnu.com/porting/device-tree)
+- [`UniXNU/UniXNU-sm8550-common`](https://github.com/UniXNU/UniXNU-sm8550-common): Reference SoC repository
